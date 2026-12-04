@@ -1,0 +1,14 @@
+{
+  "name": "smart-healthcare-express",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Plateforme Smart Healthcare (version Express) - Projet SoC 3e année ING GINF",
+  "scripts": {
+    "demarrer": "node scripts/demarrer.js",
+    "demarrer:capteur": "node scripts/demarrer.js --capteur",
+    "install:all": "for d in services/* client-web simulateurs/capteur-iot; do npm --prefix $d install || exit 1; done",
+    "test": "for d in services/soap-dossier-assurance services/rest-portail-patient services/graphql-tableau-bord services/grpc-telemetrie services/orchestrateur; do npm --prefix $d test || exit 1; done",
+    "test:e2e": "node --test tests/e2e.test.js",
+    "capteur": "npm --prefix simulateurs/capteur-iot start"
+  }
+}

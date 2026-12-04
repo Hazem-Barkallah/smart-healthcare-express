@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart Healthcare</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><rect width=%2216%22 height=%2216%22 rx=%223%22 fill=%22%230f766e%22/><path d=%22M7 3h2v4h4v2H9v4H7V9H3V7h4z%22 fill=%22white%22/></svg>">
+  <link rel="stylesheet" href="style.css">
+  <script src="config.js"></script>
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <div class="marque">Smart Healthcare <span>Hôpital connecté</span></div>
+    <nav>
+      <button data-onglet="patient" class="actif">Espace patient</button>
+      <button data-onglet="medecin">Tableau de bord médecin</button>
+      <button data-onglet="alertes">Alertes & workflows</button>
+    </nav>
+    <div id="sante" title="État des services"></div>
+  </header>
+
+  <main>
+    <!-- ================= Espace patient (REST + SOAP) ================= -->
+    <section id="patient" class="onglet actif">
+      <div class="barre">
+        <label>Patient <select id="choixPatient"></select></label>
+      </div>
+      <div class="grille">
+        <article class="carte">
+          <h2>Profil <small>REST</small></h2>
+          <div id="profil"></div>
+          <form id="formProfil" class="ligne">
+            <input name="telephone" placeholder="Téléphone">
+            <input name="adresse" placeholder="Adresse">
+            <button>Mettre à jour</button>
+          </form>
+        </article>
+        <article class="carte">
+          <h2>Couverture CNAM <small>SOAP via la gateway</small></h2>
+          <div id="droits"></div>
+          <h3>Dossier institutionnel <small>consulterDossierPatient</small></h3>
+          <div id="dossier"></div>
+          <h3>Feuilles de soins certifiées</h3>
+          <div id="historique"></div>
+        </article>
+        <article class="carte">
+          <h2>Mes rendez-vous <small>REST</small></h2>
+          <div id="rendezVous"></div>
+        </article>
+        <article class="carte">
+          <h2>Prendre rendez-vous <small>REST</small></h2>
+          <div class="ligne">
+            <select id="specialite">
+              <option>CARDIOLOGIE</option><option>ENDOCRINOLOGIE</option><option>PNEUMOLOGIE</option><option>GERIATRIE</option><option>URGENCES</option>
+            </select>
+            <input id="motif" placeholder="Motif">
+          </div>
+          <div id="creneaux" class="creneaux"></div>
+        </article>
+        <article class="carte">
+          <h2>Comparer deux prises en charge <small>SOAP comparerGaranties</small></h2>
+          <form id="formComparaison" class="ligne">
+            <select name="acteA" class="actes"></select>
+            <select name="acteB" class="actes"></select>
+            <button>Comparer</button>
+          </form>
+          <div id="comparaison"></div>
+        </article>
+        <article class="carte">
+          <h2>Ordonnances <small>REST</small></h2>
+          <div id="ordonnances"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= Tableau de bord (GraphQL) ================= -->
+    <section id="medecin" class="onglet">
+      <div class="barre">
+        <label>Service <select id="filtreService"><option value="">Tous</option><option>CARDIOLOGIE</option><option>ENDOCRINOLOGIE</option><option>PNEUMOLOGIE</option><option>GERIATRIE</option></select></label>
+        <label>Risque <select id="filtreRisque"><option value="">Tous</option><option>FAIBLE</option><option>MOYEN</option><option>ELEVE</option><option>CRITIQUE</option></select></label>
+        <label>Pathologie <input id="filtrePathologie" placeholder="ex. diabète"></label>
+        <button id="rafraichirDashboard">Rafraîchir</button>
+      </div>
+      <article class="carte large">
+        <h2>Patients suivis <small>GraphQL : une requête, données locales + REST + gRPC</small></h2>
+        <table id="tablePatients"><thead><tr><th>Patient</th><th>Service</th><th>Risque</th><th>Dernière mesure</th><th>Alertes</th><th>Traitement</th></tr></thead><tbody></tbody></table>
+      </article>
+      <article class="carte large">
+        <h2>Fiches d'intervention d'urgence <small>GraphQL</small></h2>
+        <div id="interventions"></div>
+      </article>
+    </section>
+
+    <!-- ================= Alertes temps réel + orchestrateur ================= -->
+    <section id="alertes" class="onglet">
+      <div class="grille deux">
+        <article class="carte">
+          <h2>Simuler une alerte <small>déclenche le workflow de la Partie A</small></h2>
+          <form id="formSimulation" class="ligne">
+            <select name="patientId" id="simPatient"></select>
+            <select name="type"><option>CHUTE</option><option>TACHYCARDIE</option><option>DESATURATION</option><option>HYPERTENSION</option></select>
+            <button>Envoyer la mesure critique</button>
+          </form>
+          <h3>Flux d'alertes en direct <small>gRPC → SSE</small></h3>
+          <ul id="fluxAlertes" class="flux"></ul>
+        </article>
+        <article class="carte">
+          <h2>Workflows de l'orchestrateur</h2>
+          <div id="workflows"></div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <div id="toast"></div>
+</body>
+</html>

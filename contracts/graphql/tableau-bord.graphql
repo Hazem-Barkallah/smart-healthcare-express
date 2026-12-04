@@ -1,0 +1,88 @@
+# Service 3 - Tableau de bord médical & consolidation de santé (GraphQL)
+# Sources : profil clinique (local), traitement en cours (REST), constantes et alertes (gRPC).
+
+enum NiveauRisque { FAIBLE MOYEN ELEVE CRITIQUE }
+enum StatutIntervention { OUVERTE CLOTUREE }
+
+type Query {
+  "Dossier consolidé d'un patient, en une seule requête"
+  patient(id: ID!): Patient
+  "Filtrage dynamique par service hospitalier, pathologie ou niveau de risque"
+  patients(service: String, pathologie: String, niveauRisque: NiveauRisque): [Patient!]!
+  "Alertes récentes de tous les patients (gRPC)"
+  alertes(limite: Int = 10): [Alerte!]!
+  "Fiches d'intervention d'urgence créées par l'orchestrateur"
+  interventions(statut: StatutIntervention): [FicheIntervention!]!
+}
+
+type Mutation {
+  "Étape 4 du workflow : consolide et publie la fiche d'intervention"
+  creerFicheIntervention(entree: FicheInterventionEntree!): FicheIntervention!
+  cloturerIntervention(id: ID!): FicheIntervention!
+}
+
+type Patient {
+  id: ID!
+  nomComplet: String!
+  age: Int!
+  service: String!
+  pathologie: String!
+  niveauRisque: NiveauRisque!
+  medecinReferent: String
+  "REST : médicaments des ordonnances"
+  traitementEnCours: [String!]
+  "gRPC : dernière mesure reçue du capteur"
+  derniereMesure: Mesure
+  "gRPC : alertes du patient"
+  alertesRecentes(limite: Int = 5): [Alerte!]
+  interventions: [FicheIntervention!]!
+}
+
+type Mesure {
+  horodatage: String!
+  frequenceCardiaque: Float
+  spo2: Float
+  tensionSystolique: Float
+  temperature: Float
+  chuteDetectee: Boolean!
+}
+
+type Alerte {
+  id: ID!
+  patientId: ID!
+  type: String!
+  severite: String!
+  message: String!
+  horodatage: String!
+  acquittee: Boolean!
+  acquitteePar: String
+}
+
+type FicheIntervention {
+  id: ID!
+  patient: Patient!
+  alerteId: ID
+  typeAlerte: String!
+  severite: String!
+  droitsOuverts: Boolean
+  tauxRemboursement: Int
+  numeroFeuilleSoins: String
+  action: String!
+  referenceAction: String
+  statut: StatutIntervention!
+  creeLe: String!
+}
+
+input FicheInterventionEntree {
+  patientId: ID!
+  alerteId: ID
+  typeAlerte: String!
+  severite: String!
+  droitsOuverts: Boolean
+  tauxRemboursement: Int
+  numeroFeuilleSoins: String
+  "AMBULANCE ou RENDEZ_VOUS_URGENCE"
+  action: String!
+  "Identifiant de la mission ou du rendez-vous (service REST)"
+  referenceAction: String
+}

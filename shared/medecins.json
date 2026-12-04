@@ -1,0 +1,7 @@
+[
+  { "id": "MED-001", "nom": "Dr Leila Mansour", "specialite": "CARDIOLOGIE" },
+  { "id": "MED-002", "nom": "Dr Sami Kchaou", "specialite": "ENDOCRINOLOGIE" },
+  { "id": "MED-003", "nom": "Dr Ines Bouazizi", "specialite": "PNEUMOLOGIE" },
+  { "id": "MED-004", "nom": "Dr Hichem Mejri", "specialite": "GERIATRIE" },
+  { "id": "MED-005", "nom": "Dr Nour Chaabane", "specialite": "URGENCES" }
+]

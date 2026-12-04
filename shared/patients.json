@@ -1,0 +1,22 @@
+[
+  { "id": "PAT-0001", "nom": "Ben Salah", "prenom": "Ahmed", "dateNaissance": "1959-04-12", "sexe": "M",
+    "telephone": "+216 98 123 456", "adresse": "12 rue Ibn Khaldoun, 1002 Tunis",
+    "cnam": { "matricule": "1959041200123", "statut": "ACTIVE", "apci": "APCI-08" },
+    "service": "CARDIOLOGIE", "pathologie": "Insuffisance cardiaque", "niveauRisque": "ELEVE", "medecinId": "MED-001", "capteurId": "CAP-0001" },
+  { "id": "PAT-0002", "nom": "Trabelsi", "prenom": "Fatma", "dateNaissance": "1972-09-03", "sexe": "F",
+    "telephone": "+216 22 345 678", "adresse": "45 av. Habib Bourguiba, 3000 Sfax",
+    "cnam": { "matricule": "1972090300456", "statut": "ACTIVE", "apci": "APCI-05" },
+    "service": "ENDOCRINOLOGIE", "pathologie": "Diabète de type 2", "niveauRisque": "MOYEN", "medecinId": "MED-002", "capteurId": "CAP-0002" },
+  { "id": "PAT-0003", "nom": "Gharbi", "prenom": "Youssef", "dateNaissance": "1954-01-27", "sexe": "M",
+    "telephone": "+216 55 456 789", "adresse": "8 rue de Marseille, 4000 Sousse",
+    "cnam": { "matricule": "1954012700789", "statut": "ACTIVE", "apci": null },
+    "service": "PNEUMOLOGIE", "pathologie": "BPCO", "niveauRisque": "ELEVE", "medecinId": "MED-003", "capteurId": "CAP-0003" },
+  { "id": "PAT-0004", "nom": "Haddad", "prenom": "Salma", "dateNaissance": "1995-06-18", "sexe": "F",
+    "telephone": "+216 50 567 890", "adresse": "3 impasse des Jasmins, 2080 Ariana",
+    "cnam": { "matricule": "1995061800321", "statut": "SUSPENDUE", "apci": null },
+    "service": "PNEUMOLOGIE", "pathologie": "Asthme", "niveauRisque": "FAIBLE", "medecinId": "MED-003", "capteurId": "CAP-0004" },
+  { "id": "PAT-0005", "nom": "Jebali", "prenom": "Karim", "dateNaissance": "1945-11-02", "sexe": "M",
+    "telephone": "+216 97 678 901", "adresse": "27 rue Farhat Hached, 8000 Nabeul",
+    "cnam": { "matricule": "1945110200654", "statut": "ACTIVE", "apci": "APCI-17" },
+    "service": "GERIATRIE", "pathologie": "Parkinson, risque de chute", "niveauRisque": "ELEVE", "medecinId": "MED-004", "capteurId": "CAP-0005" }
+]

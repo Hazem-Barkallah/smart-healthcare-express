@@ -1,0 +1,70 @@
+// Service 4 - Télémétrie médicale & alertes temps réel (gRPC)
+syntax = "proto3";
+
+package smarthealthcare.telemetrie;
+
+service Telemetrie {
+  // Streaming client : un capteur IoT envoie un flux continu de mesures
+  rpc EnvoyerMesures (stream Mesure) returns (Bilan);
+  // Streaming serveur : la centrale (orchestrateur, gateway) reçoit les alertes en direct
+  rpc SAbonnerAuxAlertes (FiltreAlertes) returns (stream Alerte);
+  // Appels unaires de consultation
+  rpc DernieresMesures (DemandePatient) returns (ListeMesures);
+  rpc ListerAlertes (FiltreAlertes) returns (ListeAlertes);
+  // Un soignant (ou l'orchestrateur) confirme la prise en compte d'une alerte
+  rpc AcquitterAlerte (DemandeAcquittement) returns (Alerte);
+}
+
+message Mesure {
+  string patient_id = 1;          // ex. PAT-0001 (identifiant commun)
+  string capteur_id = 2;
+  int64 horodatage = 3;           // epoch ms (rempli par le serveur si 0)
+  double frequence_cardiaque = 4; // bpm
+  double spo2 = 5;                // %
+  double tension_systolique = 6;  // mmHg
+  double temperature = 7;         // °C
+  bool chute_detectee = 8;
+}
+
+enum Severite {
+  INFO = 0;
+  AVERTISSEMENT = 1;
+  CRITIQUE = 2;
+}
+
+message Alerte {
+  string id = 1;                  // ex. ALR-000001
+  string patient_id = 2;
+  string type = 3;                // TACHYCARDIE, BRADYCARDIE, DESATURATION, HYPERTENSION, HYPERTHERMIE, CHUTE
+  Severite severite = 4;
+  string message = 5;
+  double valeur = 6;
+  int64 horodatage = 7;
+  bool acquittee = 8;
+  string acquittee_par = 9;       // ex. MED-001
+}
+
+message DemandeAcquittement {
+  string alerte_id = 1;
+  string par = 2;
+}
+
+message Bilan {
+  int32 mesures_recues = 1;
+  int32 alertes_generees = 2;
+}
+
+message FiltreAlertes {
+  string patient_id = 1;          // vide = tous
+  Severite severite_min = 2;
+  int32 limite = 3;               // ListerAlertes uniquement (0 = 20)
+  bool non_acquittees = 4;        // ne garder que les alertes non acquittées
+}
+
+message DemandePatient {
+  string patient_id = 1;
+  int32 limite = 2;               // 0 = 10
+}
+
+message ListeMesures { repeated Mesure mesures = 1; }
+message ListeAlertes { repeated Alerte alertes = 1; }

@@ -1,0 +1,202 @@
+openapi: 3.0.3
+info:
+  title: Portail patient & rendez-vous
+  version: 2.0.0
+  description: Service 2 (REST). Profil patient, ordonnances, créneaux, rendez-vous (CRUD) et urgences.
+servers:
+  - url: http://localhost:8000/api/rest
+    description: Via l'API Gateway
+  - url: http://localhost:8002/api
+    description: Accès direct au service
+paths:
+  /patients:
+    get:
+      tags: [Patients]
+      summary: Lister les patients
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Patient' } } } } }
+  /patients/{id}:
+    parameters: [ { $ref: '#/components/parameters/PatientId' } ]
+    get:
+      tags: [Patients]
+      summary: Profil d'un patient
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Patient' } } } }
+        '404': { $ref: '#/components/responses/Erreur' }
+    patch:
+      tags: [Patients]
+      summary: Mettre à jour les coordonnées (téléphone, adresse)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, additionalProperties: false, properties: { telephone: { type: string }, adresse: { type: string } } }
+      responses:
+        '200': { description: Profil mis à jour, content: { application/json: { schema: { $ref: '#/components/schemas/Patient' } } } }
+        '400': { $ref: '#/components/responses/Erreur' }
+        '404': { $ref: '#/components/responses/Erreur' }
+  /patients/{id}/ordonnances:
+    parameters: [ { $ref: '#/components/parameters/PatientId' } ]
+    get:
+      tags: [Patients]
+      summary: Historique des ordonnances
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ordonnance' } } } } }
+        '404': { $ref: '#/components/responses/Erreur' }
+  /creneaux:
+    get:
+      tags: [Rendez-vous]
+      summary: Créneaux disponibles
+      parameters:
+        - { name: specialite, in: query, schema: { $ref: '#/components/schemas/Specialite' } }
+        - { name: date, in: query, schema: { type: string, example: '2026-12-04' } }
+        - { name: limite, in: query, schema: { type: integer, default: 30 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Creneau' } } } } }
+  /rendez-vous:
+    get:
+      tags: [Rendez-vous]
+      summary: Lister les rendez-vous
+      parameters: [ { name: patientId, in: query, schema: { type: string } } ]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/RendezVous' } } } } }
+    post:
+      tags: [Rendez-vous]
+      summary: Prendre un rendez-vous
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patientId, creneauId]
+              properties: { patientId: { type: string, example: PAT-0001 }, creneauId: { type: string }, motif: { type: string } }
+      responses:
+        '201': { description: Créé, content: { application/json: { schema: { $ref: '#/components/schemas/RendezVous' } } } }
+        '400': { $ref: '#/components/responses/Erreur' }
+        '404': { $ref: '#/components/responses/Erreur' }
+        '409': { $ref: '#/components/responses/Erreur' }
+  /rendez-vous/{id}:
+    parameters: [ { name: id, in: path, required: true, schema: { type: string, example: RDV-0001 } } ]
+    get:
+      tags: [Rendez-vous]
+      summary: Consulter un rendez-vous
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RendezVous' } } } }
+        '404': { $ref: '#/components/responses/Erreur' }
+    put:
+      tags: [Rendez-vous]
+      summary: Modifier (créneau et/ou motif)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, properties: { creneauId: { type: string }, motif: { type: string } } }
+      responses:
+        '200': { description: Modifié, content: { application/json: { schema: { $ref: '#/components/schemas/RendezVous' } } } }
+        '404': { $ref: '#/components/responses/Erreur' }
+        '409': { $ref: '#/components/responses/Erreur' }
+    delete:
+      tags: [Rendez-vous]
+      summary: Annuler (libère le créneau)
+      responses:
+        '200': { description: Annulé, content: { application/json: { schema: { $ref: '#/components/schemas/RendezVous' } } } }
+        '404': { $ref: '#/components/responses/Erreur' }
+        '409': { $ref: '#/components/responses/Erreur' }
+  /urgences/rendez-vous:
+    post:
+      tags: [Urgences]
+      summary: Réserver le premier créneau libre aux Urgences (orchestrateur)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patientId, motif]
+              properties: { patientId: { type: string }, motif: { type: string }, alerteId: { type: string } }
+      responses:
+        '201': { description: Créé, content: { application/json: { schema: { $ref: '#/components/schemas/RendezVous' } } } }
+        '409': { $ref: '#/components/responses/Erreur' }
+  /urgences/ambulances:
+    get:
+      tags: [Urgences]
+      summary: Missions d'ambulance
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Ambulance' } } } } }
+    post:
+      tags: [Urgences]
+      summary: Déclencher une ambulance au domicile du patient (orchestrateur)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [patientId, motif]
+              properties: { patientId: { type: string }, motif: { type: string }, alerteId: { type: string }, priorite: { type: string, enum: [P1, P2] } }
+      responses:
+        '201': { description: Créée, content: { application/json: { schema: { $ref: '#/components/schemas/Ambulance' } } } }
+        '404': { $ref: '#/components/responses/Erreur' }
+components:
+  parameters:
+    PatientId: { name: id, in: path, required: true, schema: { type: string, example: PAT-0001 } }
+  responses:
+    Erreur:
+      description: Erreur (400, 404 ou 409)
+      content:
+        application/json:
+          schema: { type: object, properties: { erreur: { type: integer }, message: { type: string } } }
+  schemas:
+    Specialite: { type: string, enum: [CARDIOLOGIE, ENDOCRINOLOGIE, PNEUMOLOGIE, GERIATRIE, URGENCES] }
+    Patient:
+      type: object
+      properties:
+        id: { type: string, example: PAT-0001 }
+        nom: { type: string }
+        prenom: { type: string }
+        dateNaissance: { type: string, format: date }
+        sexe: { type: string, enum: [M, F] }
+        telephone: { type: string }
+        adresse: { type: string }
+    Ordonnance:
+      type: object
+      properties:
+        id: { type: string }
+        patientId: { type: string }
+        medecinId: { type: string }
+        date: { type: string, format: date }
+        medicaments: { type: array, items: { type: string } }
+    Creneau:
+      type: object
+      properties:
+        id: { type: string, example: CRN-001-202612040900 }
+        medecinId: { type: string }
+        specialite: { $ref: '#/components/schemas/Specialite' }
+        debut: { type: string, example: '2026-12-04T09:00' }
+        disponible: { type: boolean }
+    RendezVous:
+      type: object
+      properties:
+        id: { type: string, example: RDV-0001 }
+        patientId: { type: string }
+        creneauId: { type: string }
+        medecinId: { type: string }
+        specialite: { $ref: '#/components/schemas/Specialite' }
+        debut: { type: string }
+        motif: { type: string }
+        type: { type: string, enum: [CONSULTATION, URGENCE] }
+        statut: { type: string, enum: [CONFIRME, ANNULE] }
+        alerteId: { type: string, nullable: true }
+    Ambulance:
+      type: object
+      properties:
+        id: { type: string, example: AMB-0001 }
+        patientId: { type: string }
+        adresse: { type: string }
+        motif: { type: string }
+        alerteId: { type: string, nullable: true }
+        priorite: { type: string }
+        statut: { type: string }
+        delaiEstimeMinutes: { type: integer }
+        creeLe: { type: string }

@@ -1,0 +1,14 @@
+{
+  "name": "graphql-tableau-bord",
+  "version": "2.0.0",
+  "description": "Service 3 - Tableau de bord médical (GraphQL sur Express)",
+  "main": "src/server.js",
+  "scripts": { "start": "node src/server.js", "test": "node --test" },
+  "dependencies": {
+    "@grpc/grpc-js": "^1.14.7",
+    "@grpc/proto-loader": "^0.8.1",
+    "express": "^5.3.0",
+    "graphql": "^16.15.0",
+    "graphql-yoga": "^6.1.1"
+  }
+}

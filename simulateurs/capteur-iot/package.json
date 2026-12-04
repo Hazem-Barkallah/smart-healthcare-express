@@ -1,0 +1,8 @@
+{
+  "name": "capteur-iot",
+  "version": "2.0.0",
+  "description": "Capteurs IoT virtuels (script) : flux de mesures vers le service gRPC",
+  "main": "src/capteur.js",
+  "scripts": { "start": "node src/capteur.js" },
+  "dependencies": { "@grpc/grpc-js": "^1.14.7", "@grpc/proto-loader": "^0.8.1" }
+}

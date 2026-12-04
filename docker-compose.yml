@@ -1,0 +1,97 @@
+# Smart Healthcare (version Express) - toute la plateforme
+#   docker compose up --build                        -> plateforme complète, client web sur http://localhost:3000
+#   docker compose --profile simulation up --build   -> + capteurs IoT simulés en continu
+#
+# Seuls la gateway (8000) et le client web (3000) doivent être exposés en production ;
+# les ports des services sont publiés ici pour faciliter les tests (Swagger, GraphiQL, SoapUI, Postman gRPC).
+name: smart-healthcare-express
+
+x-commun: &commun
+  restart: unless-stopped
+  networks: [sante]
+
+services:
+  soap-dossier-assurance:
+    <<: *commun
+    build: { context: ., dockerfile: services/soap-dossier-assurance/Dockerfile }
+    ports: ["8001:8001"]
+    environment: { PORT: 8001, CLE_CERTIFICATION: "${CLE_CERTIFICATION:-cle-de-demonstration}" }
+
+  rest-portail-patient:
+    <<: *commun
+    build: { context: ., dockerfile: services/rest-portail-patient/Dockerfile }
+    ports: ["8002:8002"]
+    environment: { PORT: 8002, TZ: Africa/Tunis }
+
+  grpc-telemetrie:
+    <<: *commun
+    build: { context: ., dockerfile: services/grpc-telemetrie/Dockerfile }
+    ports: ["50051:50051"]
+    environment: { PORT: 50051 }
+
+  graphql-tableau-bord:
+    <<: *commun
+    build: { context: ., dockerfile: services/graphql-tableau-bord/Dockerfile }
+    ports: ["8003:8003"]
+    environment:
+      PORT: 8003
+      REST_URL: http://rest-portail-patient:8002/api
+      GRPC_ADDR: grpc-telemetrie:50051
+    depends_on:
+      rest-portail-patient: { condition: service_healthy }
+      grpc-telemetrie: { condition: service_healthy }
+
+  orchestrateur:
+    <<: *commun
+    build: { context: ., dockerfile: services/orchestrateur/Dockerfile }
+    ports: ["8004:8004"]
+    environment:
+      PORT: 8004
+      SOAP_WSDL_URL: http://soap-dossier-assurance:8001/soap/dossier-patient?wsdl
+      REST_URL: http://rest-portail-patient:8002/api
+      GRAPHQL_URL: http://graphql-tableau-bord:8003/graphql
+      GRPC_ADDR: grpc-telemetrie:50051
+    depends_on:
+      soap-dossier-assurance: { condition: service_healthy }
+      rest-portail-patient: { condition: service_healthy }
+      graphql-tableau-bord: { condition: service_healthy }
+      grpc-telemetrie: { condition: service_healthy }
+
+  api-gateway:
+    <<: *commun
+    build: { context: ., dockerfile: services/api-gateway/Dockerfile }
+    ports: ["8000:8000"]
+    environment:
+      PORT: 8000
+      SOAP_URL: http://soap-dossier-assurance:8001
+      REST_URL: http://rest-portail-patient:8002
+      GRAPHQL_URL: http://graphql-tableau-bord:8003
+      ORCHESTRATEUR_URL: http://orchestrateur:8004
+      GRPC_ADDR: grpc-telemetrie:50051
+      CORS_ORIGINES: "*"
+    depends_on:
+      orchestrateur: { condition: service_healthy }
+
+  client-web:
+    <<: *commun
+    build: { context: ., dockerfile: client-web/Dockerfile }
+    ports: ["3000:3000"]
+    environment:
+      PORT: 3000
+      GATEWAY_URL: http://localhost:8000   # adresse vue par le navigateur
+    depends_on:
+      api-gateway: { condition: service_healthy }
+
+  capteur-iot:
+    <<: *commun
+    profiles: [simulation]
+    build: { context: ., dockerfile: simulateurs/capteur-iot/Dockerfile }
+    environment:
+      GRPC_ADDR: grpc-telemetrie:50051
+      INTERVALLE_MS: 3000
+      PROBABILITE_CRISE: "0.03"
+    depends_on:
+      grpc-telemetrie: { condition: service_healthy }
+
+networks:
+  sante: {}
